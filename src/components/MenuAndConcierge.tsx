@@ -1,6 +1,16 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Coffee, Loader2, Plus, Send } from 'lucide-react';
 import { MENU_ITEMS, formatInr, type FilterTab, type MenuItem } from '../data/menuData';
+import {
+  formatSupabaseError,
+  getFallbackChatHistory,
+  getOrCreateBaristaSessionId,
+  isNetworkFetchError,
+  saveFallbackChatTurn,
+  supabase,
+  supabaseConfigError,
+  type SupabaseChatHistoryRow,
+} from '../lib/supabase';
 
 interface MenuAndConciergeProps {
   onAddItem: (item: { id: string; name: string; price: number; kind: 'item' | 'combo' }) => void;
@@ -20,6 +30,13 @@ interface ConciergeResponse {
   baristaNote: string;
   recommendations: ConciergeRecommendation[];
   totalPrice: number;
+}
+
+interface ChatTurn {
+  id: string;
+  userMessage: string;
+  parsedReply: ConciergeResponse | null;
+  plainReply?: string;
 }
 
 const FILTER_TABS: FilterTab[] = [
@@ -51,6 +68,24 @@ const QUICK_PROMPTS = [
   },
 ];
 
+function parseAiReply(raw: string): { parsedReply: ConciergeResponse | null; plainReply?: string } {
+  try {
+    const obj = JSON.parse(raw) as Partial<ConciergeResponse>;
+    if (obj && typeof obj === 'object' && Array.isArray(obj.recommendations)) {
+      return {
+        parsedReply: {
+          baristaNote: obj.baristaNote ?? '',
+          recommendations: obj.recommendations,
+          totalPrice: Number(obj.totalPrice) || 0,
+        },
+      };
+    }
+    return { parsedReply: null, plainReply: raw };
+  } catch {
+    return { parsedReply: null, plainReply: raw };
+  }
+}
+
 function MenuCardImage({ src, alt, category }: { src: string; alt: string; category: string }) {
   const [failed, setFailed] = useState(false);
 
@@ -80,13 +115,117 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
   const [recentlyAdded, setRecentlyAdded] = useState<Record<string, boolean>>({});
 
-  // AI Barista Concierge state
+  // AI Barista Concierge state + persistent chat_history
+  const [sessionId] = useState(() => getOrCreateBaristaSessionId());
   const [prompt, setPrompt] = useState('');
   const [dietary, setDietary] = useState('Any');
   const [budgetInr, setBudgetInr] = useState('');
   const [loadingConcierge, setLoadingConcierge] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(true);
   const [conciergeError, setConciergeError] = useState<string | null>(null);
-  const [conciergeResult, setConciergeResult] = useState<ConciergeResponse | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [chatHistory, setChatHistory] = useState<ChatTurn[]>([]);
+
+  // Load previous AI Barista chat messages from Supabase on page load
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadChatHistory = async () => {
+      setLoadingHistory(true);
+      setHistoryError(null);
+      const localTurns = getFallbackChatHistory(sessionId);
+
+      try {
+        if (supabaseConfigError) {
+          if (!cancelled) {
+            setChatHistory(
+              localTurns.map((row) => {
+                const parsed = parseAiReply(row.ai_reply);
+                return {
+                  id: String(row.id),
+                  userMessage: row.user_message,
+                  parsedReply: parsed.parsedReply,
+                  plainReply: parsed.plainReply,
+                };
+              })
+            );
+          }
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('chat_history')
+          .select('*')
+          .eq('session_id', sessionId)
+          .order('created_at', { ascending: true });
+
+        if (cancelled) return;
+        if (error) {
+          if (isNetworkFetchError(error)) {
+            console.warn('Supabase fetch blocked; loading localStorage chat history.');
+            setChatHistory(
+              localTurns.map((row) => {
+                const parsed = parseAiReply(row.ai_reply);
+                return {
+                  id: String(row.id),
+                  userMessage: row.user_message,
+                  parsedReply: parsed.parsedReply,
+                  plainReply: parsed.plainReply,
+                };
+              })
+            );
+            return;
+          }
+          console.error('Supabase chat_history select error:', error);
+          throw new Error(formatSupabaseError(error, 'Failed to load chat history.'));
+        }
+
+        const remoteRows = (data as SupabaseChatHistoryRow[]) ?? [];
+        const seen = new Set(remoteRows.map((r) => String(r.id)));
+        const rows = [...remoteRows, ...localTurns.filter((l) => !seen.has(String(l.id)))];
+        setChatHistory(
+          rows.map((row) => {
+            const parsed = parseAiReply(row.ai_reply);
+            return {
+              id: String(row.id),
+              userMessage: row.user_message,
+              parsedReply: parsed.parsedReply,
+              plainReply: parsed.plainReply,
+            };
+          })
+        );
+      } catch (err: unknown) {
+        if (isNetworkFetchError(err)) {
+          console.warn('Network fetch blocked; loading localStorage chat history.');
+          if (!cancelled) {
+            setChatHistory(
+              localTurns.map((row) => {
+                const parsed = parseAiReply(row.ai_reply);
+                return {
+                  id: String(row.id),
+                  userMessage: row.user_message,
+                  parsedReply: parsed.parsedReply,
+                  plainReply: parsed.plainReply,
+                };
+              })
+            );
+          }
+        } else {
+          console.error('Failed to load AI Barista chat history:', err);
+          if (!cancelled) {
+            setHistoryError(formatSupabaseError(err, 'Failed to load chat history.'));
+          }
+        }
+      } finally {
+        if (!cancelled) setLoadingHistory(false);
+      }
+    };
+
+    void loadChatHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
 
   const filteredItems = useMemo(() => {
     if (activeTab === 'All') return MENU_ITEMS;
@@ -118,17 +257,16 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
     markAdded(item.id);
   };
 
-  const handleAddConciergeItem = (rec: ConciergeRecommendation) => {
+  const handleAddConciergeItem = (rec: ConciergeRecommendation, turnId: string) => {
     onAddItem({ id: rec.id, name: rec.name, price: rec.price, kind: rec.kind });
-    markAdded(`rec-${rec.id}`);
+    markAdded(`rec-${turnId}-${rec.id}`);
   };
 
-  const handleAddAllRecommendations = () => {
-    if (!conciergeResult) return;
-    for (const rec of conciergeResult.recommendations) {
+  const handleAddAllRecommendations = (reply: ConciergeResponse, turnId: string) => {
+    for (const rec of reply.recommendations) {
       onAddItem({ id: rec.id, name: rec.name, price: rec.price, kind: rec.kind });
     }
-    markAdded('rec-all');
+    markAdded(`rec-all-${turnId}`);
   };
 
   const submitConcierge = async (
@@ -144,6 +282,14 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
       setConciergeError('Enter your mood, dietary preference, or a budget in ₹.');
       return;
     }
+
+    const userDisplayMessage = [
+      queryPrompt.trim() || 'Recommend dishes for me',
+      queryDietary !== 'Any' ? `(${queryDietary})` : '',
+      queryBudget.trim() ? `· Budget ₹${queryBudget.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     setLoadingConcierge(true);
     setConciergeError(null);
@@ -162,7 +308,120 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
       if (!response.ok) {
         throw new Error(data.error || 'Could not fetch barista recommendation.');
       }
-      setConciergeResult(data);
+
+      const serializedReply = JSON.stringify({
+        baristaNote: data.baristaNote,
+        recommendations: data.recommendations,
+        totalPrice: data.totalPrice,
+      });
+
+      if (supabaseConfigError) {
+        const localSaved = saveFallbackChatTurn({
+          session_id: sessionId,
+          user_message: userDisplayMessage,
+          ai_reply: serializedReply,
+        });
+        const newTurn: ChatTurn = {
+          id: String(localSaved.id),
+          userMessage: userDisplayMessage,
+          parsedReply: {
+            baristaNote: data.baristaNote,
+            recommendations: data.recommendations,
+            totalPrice: data.totalPrice,
+          },
+        };
+        setChatHistory((prev) => [...prev, newTurn]);
+        if (!customPrompt) setPrompt('');
+        return;
+      }
+
+      try {
+        const { data: savedRow, error: saveError } = await supabase
+          .from('chat_history')
+          .insert([
+            {
+              session_id: sessionId,
+              user_message: userDisplayMessage,
+              ai_reply: serializedReply,
+            },
+          ])
+          .select()
+          .single();
+
+        if (saveError) {
+          if (isNetworkFetchError(saveError)) {
+            console.warn('Supabase fetch blocked; saving chat turn to localStorage fallback.');
+            const localSaved = saveFallbackChatTurn({
+              session_id: sessionId,
+              user_message: userDisplayMessage,
+              ai_reply: serializedReply,
+            });
+            const newTurn: ChatTurn = {
+              id: String(localSaved.id),
+              userMessage: userDisplayMessage,
+              parsedReply: {
+                baristaNote: data.baristaNote,
+                recommendations: data.recommendations,
+                totalPrice: data.totalPrice,
+              },
+            };
+            setChatHistory((prev) => [...prev, newTurn]);
+            if (!customPrompt) setPrompt('');
+            return;
+          }
+          console.error('Supabase chat_history insert error:', saveError);
+          setConciergeError(formatSupabaseError(saveError, 'Could not save chat history.'));
+        } else if (savedRow) {
+          const newTurn: ChatTurn = {
+            id: String((savedRow as SupabaseChatHistoryRow).id),
+            userMessage: userDisplayMessage,
+            parsedReply: {
+              baristaNote: data.baristaNote,
+              recommendations: data.recommendations,
+              totalPrice: data.totalPrice,
+            },
+          };
+          setChatHistory((prev) => [...prev, newTurn]);
+          if (!customPrompt) setPrompt('');
+          return;
+        }
+      } catch (saveErr: unknown) {
+        if (isNetworkFetchError(saveErr)) {
+          console.warn('Network fetch blocked; saving chat turn to localStorage fallback.');
+          const localSaved = saveFallbackChatTurn({
+            session_id: sessionId,
+            user_message: userDisplayMessage,
+            ai_reply: serializedReply,
+          });
+          const newTurn: ChatTurn = {
+            id: String(localSaved.id),
+            userMessage: userDisplayMessage,
+            parsedReply: {
+              baristaNote: data.baristaNote,
+              recommendations: data.recommendations,
+              totalPrice: data.totalPrice,
+            },
+          };
+          setChatHistory((prev) => [...prev, newTurn]);
+          if (!customPrompt) setPrompt('');
+          return;
+        }
+        console.error('Supabase chat_history insert error:', saveErr);
+        setConciergeError(formatSupabaseError(saveErr, 'Could not save chat history.'));
+      }
+
+      const newTurn: ChatTurn = {
+        id: `local-${Date.now()}`,
+        userMessage: userDisplayMessage,
+        parsedReply: {
+          baristaNote: data.baristaNote,
+          recommendations: data.recommendations,
+          totalPrice: data.totalPrice,
+        },
+      };
+
+      setChatHistory((prev) => [...prev, newTurn]);
+      if (!customPrompt) setPrompt('');
     } catch (err: unknown) {
       setConciergeError(
         err instanceof Error ? err.message : 'Unable to reach AI Barista Concierge.'
@@ -207,7 +466,7 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
               </h3>
               <p className="text-sm text-[#FAF7F2]/80 leading-relaxed mb-5">
                 Tell us what you feel like eating or drinking, your dietary preference (including strict
-                Jain), and your budget in ₹. We&apos;ll recommend the best match from our menu.
+                Jain), and your budget in ₹. Your conversation stays saved even after refreshing.
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -317,90 +576,128 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
                 </div>
               </form>
 
-              {conciergeResult && (
-                <div className="mt-6 pt-6 border-t border-[#FAF7F2]/15 space-y-4">
-                  <p className="text-sm text-[#FAF7F2]/90 italic font-serif leading-relaxed">
-                    &ldquo;{conciergeResult.baristaNote}&rdquo;
-                  </p>
+              {historyError && (
+                <div
+                  role="alert"
+                  className="mt-4 p-3 bg-[#FAF7F2]/10 border border-[#F3B099]/40 rounded-md text-xs text-[#F3B099]"
+                >
+                  <strong>Chat History Error:</strong> {historyError}
+                </div>
+              )}
 
-                  <div className="space-y-2.5">
-                    {conciergeResult.recommendations.map((rec) => {
-                      const added = Boolean(recentlyAdded[`rec-${rec.id}`]);
-                      return (
-                        <div
-                          key={rec.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#FAF7F2]/8 border border-[#FAF7F2]/12 rounded-md"
-                        >
-                          <div>
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-[#FAF7F2]/70 mb-0.5">
-                              <span>{rec.category}</span>
-                              {rec.isJainFriendly && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-[#F3B099]">Jain Friendly</span>
-                                </>
-                              )}
-                            </div>
-                            <p className="text-sm font-semibold text-[#FAF7F2]">{rec.name}</p>
-                            <p className="text-xs text-[#FAF7F2]/75">{rec.reason}</p>
-                          </div>
-
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-sm font-semibold text-[#FAF7F2] tabular-nums">
-                              {formatInr(rec.price)}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleAddConciergeItem(rec)}
-                              className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                                added
-                                  ? 'bg-[#C85A32] text-[#FAF7F2]'
-                                  : 'bg-[#FAF7F2] text-[#1E1B18] hover:bg-[#C85A32] hover:text-[#FAF7F2]'
-                              }`}
-                            >
-                              {added ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Added</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                                  <span>Add</span>
-                                </>
-                              )}
-                            </button>
+              {loadingHistory ? (
+                <div className="mt-6 pt-6 border-t border-[#FAF7F2]/15 flex items-center gap-2 text-xs text-[#FAF7F2]/70">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C85A32]" aria-hidden="true" />
+                  <span>Loading previous barista conversation...</span>
+                </div>
+              ) : (
+                chatHistory.length > 0 && (
+                  <div className="mt-6 pt-6 border-t border-[#FAF7F2]/15 space-y-6 max-h-[460px] overflow-y-auto pr-1">
+                    {chatHistory.map((turn) => (
+                      <div key={turn.id} className="space-y-3">
+                        <div className="flex justify-end">
+                          <div className="max-w-[85%] px-3.5 py-2 text-xs sm:text-sm bg-[#C85A32] text-[#FAF7F2] rounded-md">
+                            {turn.userMessage}
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  {conciergeResult.recommendations.length > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <span className="text-xs text-[#FAF7F2]/80 tabular-nums">
-                        Combined total: <strong>{formatInr(conciergeResult.totalPrice)}</strong>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleAddAllRecommendations}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#C85A32] text-[#FAF7F2] hover:bg-[#A64623] rounded-md transition-colors whitespace-nowrap"
-                      >
-                        {recentlyAdded['rec-all'] ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>All Items Added</span>
-                          </>
+                        {turn.parsedReply ? (
+                          <div className="space-y-3 bg-[#FAF7F2]/5 border border-[#FAF7F2]/12 rounded-md p-4">
+                            <p className="text-sm text-[#FAF7F2]/90 italic font-serif leading-relaxed">
+                              &ldquo;{turn.parsedReply.baristaNote}&rdquo;
+                            </p>
+
+                            <div className="space-y-2">
+                              {turn.parsedReply.recommendations.map((rec) => {
+                                const added = Boolean(recentlyAdded[`rec-${turn.id}-${rec.id}`]);
+                                return (
+                                  <div
+                                    key={`${turn.id}-${rec.id}`}
+                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-[#FAF7F2]/8 border border-[#FAF7F2]/12 rounded-md"
+                                  >
+                                    <div>
+                                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#FAF7F2]/70 mb-0.5">
+                                        <span>{rec.category}</span>
+                                        {rec.isJainFriendly && (
+                                          <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="text-[#F3B099]">Jain Friendly</span>
+                                          </>
+                                        )}
+                                      </div>
+                                      <p className="text-sm font-semibold text-[#FAF7F2]">{rec.name}</p>
+                                      <p className="text-xs text-[#FAF7F2]/75">{rec.reason}</p>
+                                    </div>
+
+                                    <div className="flex items-center gap-3 shrink-0">
+                                      <span className="text-sm font-semibold text-[#FAF7F2] tabular-nums">
+                                        {formatInr(rec.price)}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleAddConciergeItem(rec, turn.id)}
+                                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                                          added
+                                            ? 'bg-[#C85A32] text-[#FAF7F2]'
+                                            : 'bg-[#FAF7F2] text-[#1E1B18] hover:bg-[#C85A32] hover:text-[#FAF7F2]'
+                                        }`}
+                                      >
+                                        {added ? (
+                                          <>
+                                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                            <span>Added</span>
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                            <span>Add</span>
+                                          </>
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {turn.parsedReply.recommendations.length > 0 && (
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <span className="text-xs text-[#FAF7F2]/80 tabular-nums">
+                                  Combined total:{' '}
+                                  <strong>{formatInr(turn.parsedReply.totalPrice)}</strong>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    turn.parsedReply &&
+                                    handleAddAllRecommendations(turn.parsedReply, turn.id)
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-[#C85A32] text-[#FAF7F2] hover:bg-[#A64623] rounded-md transition-colors whitespace-nowrap"
+                                >
+                                  {recentlyAdded[`rec-all-${turn.id}`] ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>All Items Added</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>Add All to Order</span>
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         ) : (
-                          <>
-                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Add All to Order</span>
-                          </>
+                          <div className="p-4 bg-[#FAF7F2]/5 border border-[#FAF7F2]/12 rounded-md text-sm text-[#FAF7F2]/90">
+                            {turn.plainReply}
+                          </div>
                         )}
-                      </button>
-                    </div>
-                  )}
-                </div>
+                      </div>
+                    ))}
+                  </div>
+                )
               )}
             </div>
           </div>

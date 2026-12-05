@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Download, Menu, ShoppingBag, X } from 'lucide-react';
+import { Calendar, Clock, Download, Menu, ShoppingBag, X } from 'lucide-react';
 import { downloadPrintableMenu } from '../utils/menuDownload';
 
 interface NavbarProps {
@@ -8,6 +8,7 @@ interface NavbarProps {
   onToggleView: (view: 'storefront' | 'owner') => void;
   onOpenCart: () => void;
   onOpenReservation: () => void;
+  onOpenTrackOrder: () => void;
 }
 
 export function Navbar({
@@ -16,6 +17,7 @@ export function Navbar({
   onToggleView,
   onOpenCart,
   onOpenReservation,
+  onOpenTrackOrder,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -33,7 +35,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#1E1B18]/12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
@@ -46,7 +48,7 @@ export function Navbar({
         {/* Zone 2: Clean Single-Line Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#5A524A]"
+          className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#5A524A]"
         >
           <button
             type="button"
@@ -102,8 +104,17 @@ export function Navbar({
 
           <button
             type="button"
+            onClick={onOpenTrackOrder}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1E1B18] border border-[#1E1B18]/25 rounded-md hover:border-[#C85A32] hover:text-[#C85A32] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Clock className="w-3.5 h-3.5 text-[#C85A32]" aria-hidden="true" />
+            <span>Track Order</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenReservation}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1E1B18] border border-[#1E1B18]/25 rounded-md hover:border-[#1E1B18] transition-colors whitespace-nowrap shrink-0"
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1E1B18] border border-[#1E1B18]/25 rounded-md hover:border-[#1E1B18] transition-colors whitespace-nowrap shrink-0"
           >
             <Calendar className="w-3.5 h-3.5 text-[#C85A32]" aria-hidden="true" />
             <span>Reserve a Table</span>
@@ -180,6 +191,17 @@ export function Navbar({
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Download Menu</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenTrackOrder();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1E1B18] border border-[#1E1B18]/20 rounded-md"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#C85A32]" aria-hidden="true" />
+              <span>Track Order</span>
             </button>
             <button
               type="button"
