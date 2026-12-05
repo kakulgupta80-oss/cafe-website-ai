@@ -1,0 +1,6 @@
+{
+  "name": "Aroma & Ember",
+  "description": "Specialty coffee roastery, wood-fired kitchen, and AI Barista Concierge in Vijay Nagar, Indore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
