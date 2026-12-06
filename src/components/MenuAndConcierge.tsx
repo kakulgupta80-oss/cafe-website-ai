@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, Coffee, Loader2, Plus, Send } from 'lucide-react';
-import { MENU_ITEMS, formatInr, type FilterTab, type MenuItem } from '../data/menuData';
+import {
+  MENU_CATEGORIES,
+  MENU_ITEMS,
+  formatInr,
+  type FilterTab,
+  type MenuItem,
+} from '../data/menuData';
 import {
   formatSupabaseError,
   getFallbackChatHistory,
@@ -39,13 +45,7 @@ interface ChatTurn {
   plainReply?: string;
 }
 
-const FILTER_TABS: FilterTab[] = [
-  'All',
-  'Coffee & Brews',
-  'Artisan Mains',
-  'Desserts',
-  'Jain Friendly',
-];
+const FILTER_TABS: FilterTab[] = ['All', ...MENU_CATEGORIES, 'Jain Friendly'];
 
 const QUICK_PROMPTS = [
   {
@@ -91,15 +91,15 @@ function MenuCardImage({ src, alt, category }: { src: string; alt: string; categ
 
   if (failed) {
     return (
-      <div className="aspect-[4/3] w-full bg-gradient-to-br from-[#F3EDE3] to-[#E6DDD0] flex flex-col items-center justify-center p-6 text-center">
-        <Coffee className="w-7 h-7 text-[#C85A32] mb-2" aria-hidden="true" />
-        <span className="text-xs font-medium text-[#5A524A]">{category}</span>
+      <div className="h-28 sm:h-36 md:h-40 w-full bg-gradient-to-br from-[#F3EDE3] to-[#E6DDD0] flex flex-col items-center justify-center p-4 text-center">
+        <Coffee className="w-6 h-6 text-[#C85A32] mb-1.5" aria-hidden="true" />
+        <span className="text-[11px] font-medium text-[#5A524A]">{category}</span>
       </div>
     );
   }
 
   return (
-    <div className="aspect-[4/3] w-full overflow-hidden bg-[#F3EDE3]">
+    <div className="h-28 sm:h-36 md:h-40 w-full overflow-hidden bg-[#F3EDE3]">
       <img
         src={src}
         alt={alt}
@@ -236,13 +236,19 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
   }, [activeTab]);
 
   const tabCounts = useMemo(() => {
-    return {
+    const counts: Record<FilterTab, number> = {
       All: MENU_ITEMS.length,
-      'Coffee & Brews': MENU_ITEMS.filter((m) => m.category === 'Coffee & Brews').length,
-      'Artisan Mains': MENU_ITEMS.filter((m) => m.category === 'Artisan Mains').length,
+      'Coffee & Hot Chocolate': MENU_ITEMS.filter(
+        (m) => m.category === 'Coffee & Hot Chocolate'
+      ).length,
+      'Tea & Fresh Drinks': MENU_ITEMS.filter((m) => m.category === 'Tea & Fresh Drinks').length,
+      Shakes: MENU_ITEMS.filter((m) => m.category === 'Shakes').length,
+      'Pizza & Pasta': MENU_ITEMS.filter((m) => m.category === 'Pizza & Pasta').length,
+      'Sandwiches & Mains': MENU_ITEMS.filter((m) => m.category === 'Sandwiches & Mains').length,
       Desserts: MENU_ITEMS.filter((m) => m.category === 'Desserts').length,
       'Jain Friendly': MENU_ITEMS.filter((m) => m.isJainFriendly).length,
     };
+    return counts;
   }, []);
 
   const markAdded = (id: string) => {
@@ -707,7 +713,7 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
         <div
           role="tablist"
           aria-label="Menu categories"
-          className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-[#1E1B18]/10"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 sm:mb-8 pb-4 border-b border-[#1E1B18]/10"
         >
           {FILTER_TABS.map((tab) => {
             const isActive = activeTab === tab;
@@ -718,7 +724,7 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
                 aria-selected={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                   isActive
                     ? 'bg-[#1E1B18] text-[#FAF7F2]'
                     : 'bg-[#F3EDE3] text-[#5A524A] hover:text-[#1E1B18]'
@@ -730,8 +736,8 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
           })}
         </div>
 
-        {/* Filtered Menu Grid with Dish Pictures */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+        {/* Filtered Menu Grid (2-column compact on mobile, 3-4 columns on desktop) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {filteredItems.map((item) => {
             const isAdded = Boolean(recentlyAdded[item.id]);
             return (
@@ -742,43 +748,39 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
                 <div className="relative">
                   <MenuCardImage src={item.image} alt={item.name} category={item.category} />
                   {item.isMostOrdered && (
-                    <span className="absolute top-3 left-3 px-2.5 py-1 text-[11px] font-semibold tracking-wide bg-[#FAF7F2]/95 text-[#C85A32] border border-[#C85A32]/25 rounded-sm">
+                    <span className="absolute top-2 left-2 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-semibold tracking-wide bg-[#FAF7F2]/95 text-[#C85A32] border border-[#C85A32]/25 rounded-sm">
                       Most Ordered
                     </span>
                   )}
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                   <div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#5A524A] mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <span>{item.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">{item.prepTimeMins} min</span>
-                      </div>
+                    <div className="flex items-center justify-between gap-1 text-[10px] sm:text-xs text-[#5A524A] mb-1">
+                      <span className="truncate">{item.category}</span>
                       {item.isJainFriendly && (
-                        <span className="text-[#C85A32] font-semibold">Jain Friendly</span>
+                        <span className="text-[#C85A32] font-semibold shrink-0">Jain</span>
                       )}
                     </div>
 
-                    <h3 className="font-serif text-xl font-semibold text-[#1E1B18] mb-2">
+                    <h3 className="font-serif text-sm sm:text-lg font-semibold text-[#1E1B18] leading-snug mb-1 line-clamp-2">
                       {item.name}
                     </h3>
-                    <p className="text-sm text-[#5A524A] leading-relaxed mb-2.5">
+                    <p className="text-[11px] sm:text-xs text-[#5A524A] leading-relaxed line-clamp-2 mb-1">
                       {item.description}
                     </p>
-                    <p className="text-xs text-[#8A7F74]">{item.tastingNotes}</p>
+                    <p className="hidden sm:block text-[11px] text-[#8A7F74]">{item.tastingNotes}</p>
                   </div>
 
-                  <div className="pt-3.5 border-t border-[#1E1B18]/10 flex items-center justify-between gap-3">
-                    <span className="text-base font-semibold text-[#1E1B18] tabular-nums">
+                  <div className="pt-2 sm:pt-2.5 border-t border-[#1E1B18]/10 flex items-center justify-between gap-1.5 sm:gap-2">
+                    <span className="text-xs sm:text-sm lg:text-base font-semibold text-[#1E1B18] tabular-nums">
                       {formatInr(item.price)}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => handleAddMenuItem(item)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         isAdded
                           ? 'bg-[#C85A32] text-[#FAF7F2]'
                           : 'border border-[#1E1B18]/25 text-[#1E1B18] hover:bg-[#1E1B18] hover:text-[#FAF7F2]'
@@ -786,13 +788,14 @@ export function MenuAndConcierge({ onAddItem }: MenuAndConciergeProps) {
                     >
                       {isAdded ? (
                         <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
                           <span>Added</span>
                         </>
                       ) : (
                         <>
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Add to Order</span>
+                          <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                          <span className="sm:hidden">Add</span>
+                          <span className="hidden sm:inline">Add to Order</span>
                         </>
                       )}
                     </button>

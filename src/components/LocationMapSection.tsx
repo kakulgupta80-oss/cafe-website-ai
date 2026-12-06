@@ -4,11 +4,13 @@ import {
   APILoadingStatus,
   InfoWindow,
   Map as GoogleMap,
+  Marker,
   Pin,
   useAdvancedMarkerRef,
   useApiLoadingStatus,
   useMap,
   useMapsLibrary,
+  useMarkerRef,
 } from '@vis.gl/react-google-maps';
 import {
   Check,
@@ -59,16 +61,22 @@ interface ResolvedPlace {
   formattedAddress: string;
 }
 
+const CONFIGURED_MAP_ID = (
+  (import.meta.env.VITE_GOOGLE_MAPS_MAP_ID as string | undefined) ?? ''
+).trim();
+
 function InteractiveCafeMap() {
   const placesLib = useMapsLibrary('places');
   const apiStatus = useApiLoadingStatus();
   const map = useMap('aroma-ember-map');
-  const [markerRef, marker] = useAdvancedMarkerRef();
+  const [advancedMarkerRef, advancedMarker] = useAdvancedMarkerRef();
+  const [markerRef, legacyMarker] = useMarkerRef();
 
   const [resolvedPlace, setResolvedPlace] = useState<ResolvedPlace | null>(null);
   const [placeError, setPlaceError] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(true);
   const [mapTypeId, setMapTypeId] = useState<'roadmap' | 'hybrid'>('roadmap');
+  const [advancedMarkersAvailable, setAdvancedMarkersAvailable] = useState(false);
   const fetchedRef = useRef(false);
 
   useEffect(() => {
@@ -173,34 +181,51 @@ function InteractiveCafeMap() {
     );
   }
 
+  const useAdvancedMarker = Boolean(CONFIGURED_MAP_ID) && advancedMarkersAvailable;
+  const activeAnchor = useAdvancedMarker ? advancedMarker : legacyMarker;
+
   return (
     <div className="relative h-[420px] w-full rounded-lg overflow-hidden border border-[#1E1B18]/15 bg-[#FAF7F2]">
       <GoogleMap
         id="aroma-ember-map"
-        mapId="DEMO_MAP_ID"
+        {...(CONFIGURED_MAP_ID ? { mapId: CONFIGURED_MAP_ID } : {})}
         defaultCenter={{ lat: resolvedPlace.lat, lng: resolvedPlace.lng }}
         defaultZoom={15}
         mapTypeId={mapTypeId}
         gestureHandling="cooperative"
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+        onMapCapabilitiesChanged={(ev) => {
+          const caps = ev.map.getMapCapabilities();
+          setAdvancedMarkersAvailable(Boolean(caps?.isAdvancedMarkersAvailable));
+        }}
         style={{ width: '100%', height: '100%' }}
       >
-        <AdvancedMarker
-          ref={markerRef}
-          position={{ lat: resolvedPlace.lat, lng: resolvedPlace.lng }}
-          title="Aroma & Ember — Vijay Nagar, Indore"
-          onClick={() => setInfoOpen((prev) => !prev)}
-        >
-          <Pin
-            background="#C85A32"
-            borderColor="#1E1B18"
-            glyphColor="#FAF7F2"
-            scale={1.15}
+        {useAdvancedMarker ? (
+          <AdvancedMarker
+            ref={advancedMarkerRef}
+            position={{ lat: resolvedPlace.lat, lng: resolvedPlace.lng }}
+            title="Aroma & Ember — Vijay Nagar, Indore"
+            onClick={() => setInfoOpen((prev) => !prev)}
+          >
+            <Pin
+              background="#C85A32"
+              borderColor="#1E1B18"
+              glyphColor="#FAF7F2"
+              scale={1.15}
+            />
+          </AdvancedMarker>
+        ) : (
+          <Marker
+            ref={markerRef}
+            position={{ lat: resolvedPlace.lat, lng: resolvedPlace.lng }}
+            title="Aroma & Ember — Vijay Nagar, Indore"
+            clickable
+            onClick={() => setInfoOpen((prev) => !prev)}
           />
-        </AdvancedMarker>
+        )}
 
-        {infoOpen && marker && (
-          <InfoWindow anchor={marker} onCloseClick={() => setInfoOpen(false)} maxWidth={260}>
+        {infoOpen && activeAnchor && (
+          <InfoWindow anchor={activeAnchor} onCloseClick={() => setInfoOpen(false)} maxWidth={260}>
             <div className="p-1 text-[#1E1B18] space-y-1.5">
               <p className="font-serif font-semibold text-base leading-tight">
                 {CAFE_INFO.name}

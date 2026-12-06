@@ -1,7 +1,7 @@
-import { CAFE_INFO, COMBO_DEALS, MENU_ITEMS, formatInr } from '../data/menuData';
+import { CAFE_INFO, COMBO_DEALS, MENU_CATEGORIES, MENU_ITEMS, formatInr } from '../data/menuData';
 
 export function downloadPrintableMenu(): void {
-  const categories = ['Coffee & Brews', 'Artisan Mains', 'Desserts'] as const;
+  const categories = MENU_CATEGORIES;
 
   const categoryHtml = categories
     .map((cat) => {

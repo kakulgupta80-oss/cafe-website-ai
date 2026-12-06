@@ -23,30 +23,30 @@ export function CuratedCombos({ onAddCombo }: CuratedCombosProps) {
   };
 
   return (
-    <section className="py-16 sm:py-20 bg-[#F3EDE3] border-b border-[#1E1B18]/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <section className="py-12 sm:py-16 bg-[#F3EDE3] border-b border-[#1E1B18]/10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7 sm:mb-9">
           <div>
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#C85A32] mb-2">
+            <p className="text-xs font-semibold tracking-wider uppercase text-[#C85A32] mb-1.5">
               Table Pairings
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1E1B18] tracking-tight text-balance">
+            <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-[#1E1B18] tracking-tight text-balance">
               Curated Food Combos
             </h2>
           </div>
-          <p className="text-sm text-[#5A524A] max-w-md">
-            Thoughtfully paired roasts, wood-fired plates, and patisserie sets crafted for effortless value.
+          <p className="text-xs sm:text-sm text-[#5A524A] max-w-md">
+            Fresh coffee, pizza, pasta, and dessert combos made for sharing or saving on a full meal.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
           {COMBO_DEALS.map((combo) => {
             const savings = combo.regularPrice - combo.comboPrice;
             const isAdded = Boolean(recentlyAdded[combo.id]);
             return (
               <article
                 key={combo.id}
-                className="bg-[#FAF7F2] border border-[#1E1B18]/12 rounded-lg p-6 sm:p-7 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5"
+                className="bg-[#FAF7F2] border border-[#1E1B18]/12 rounded-lg p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-6 transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">

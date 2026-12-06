@@ -11,15 +11,15 @@ function DishImage({ src, alt, category }: { src?: string; alt: string; category
 
   if (!src || failed) {
     return (
-      <div className="aspect-[4/3] w-full bg-gradient-to-br from-[#F3EDE3] to-[#E6DDD0] flex flex-col items-center justify-center p-6 text-center">
-        <Coffee className="w-8 h-8 text-[#C85A32] mb-2" aria-hidden="true" />
-        <span className="text-xs font-medium text-[#5A524A]">{category}</span>
+      <div className="h-28 sm:h-36 md:h-40 w-full bg-gradient-to-br from-[#F3EDE3] to-[#E6DDD0] flex flex-col items-center justify-center p-4 text-center">
+        <Coffee className="w-6 h-6 text-[#C85A32] mb-1.5" aria-hidden="true" />
+        <span className="text-[11px] font-medium text-[#5A524A]">{category}</span>
       </div>
     );
   }
 
   return (
-    <div className="aspect-[4/3] w-full overflow-hidden bg-[#F3EDE3]">
+    <div className="h-28 sm:h-36 md:h-40 w-full overflow-hidden bg-[#F3EDE3]">
       <img
         src={src}
         alt={alt}
@@ -44,23 +44,23 @@ export function SignatureDishes({ onAddItem }: SignatureDishesProps) {
   };
 
   return (
-    <section className="py-16 sm:py-20 border-b border-[#1E1B18]/10 bg-[#FAF7F2]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <section className="py-12 sm:py-16 border-b border-[#1E1B18]/10 bg-[#FAF7F2]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7 sm:mb-9">
           <div>
-            <p className="text-xs font-semibold tracking-wider uppercase text-[#C85A32] mb-2">
-              House Signatures
+            <p className="text-xs font-semibold tracking-wider uppercase text-[#C85A32] mb-1.5">
+              Customer Favorites
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1E1B18] tracking-tight text-balance">
-              Most Ordered &amp; Famous Plates
+            <h2 className="font-serif text-2xl sm:text-4xl font-semibold text-[#1E1B18] tracking-tight text-balance">
+              Most Ordered &amp; Famous Dishes
             </h2>
           </div>
-          <p className="text-sm text-[#5A524A] max-w-md">
-            Our most popular coffees, freshly baked plates, and desserts loved by guests in Indore.
+          <p className="text-xs sm:text-sm text-[#5A524A] max-w-md">
+            Our bestselling coffee, pizza, pasta, and warm dessert ordered every day in Indore.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {famousDishes.map((dish) => {
             const isAdded = Boolean(recentlyAdded[dish.id]);
             return (
@@ -70,38 +70,35 @@ export function SignatureDishes({ onAddItem }: SignatureDishesProps) {
               >
                 <div className="relative">
                   <DishImage src={dish.image} alt={dish.name} category={dish.category} />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[11px] font-semibold tracking-wide bg-[#FAF7F2]/95 text-[#C85A32] border border-[#C85A32]/25 rounded-sm">
+                  <span className="absolute top-2 left-2 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[11px] font-semibold tracking-wide bg-[#FAF7F2]/95 text-[#C85A32] border border-[#C85A32]/25 rounded-sm">
                     Most Ordered
                   </span>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="p-2.5 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-[#5A524A] mb-1.5">
-                      <span>{dish.category}</span>
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-xs text-[#5A524A] mb-1">
+                      <span className="truncate max-w-[110px] sm:max-w-none">{dish.category}</span>
                       {dish.isJainFriendly && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="text-[#C85A32] font-medium">Jain Friendly</span>
-                        </>
+                        <span className="text-[#C85A32] font-semibold">· Jain</span>
                       )}
                     </div>
-                    <h3 className="font-serif text-xl font-semibold text-[#1E1B18] leading-snug mb-2">
+                    <h3 className="font-serif text-sm sm:text-lg font-semibold text-[#1E1B18] leading-snug mb-1 line-clamp-2">
                       {dish.name}
                     </h3>
-                    <p className="text-sm text-[#5A524A] leading-relaxed line-clamp-3">
+                    <p className="text-[11px] sm:text-xs text-[#5A524A] leading-relaxed line-clamp-2">
                       {dish.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[#1E1B18]/10 flex items-center justify-between gap-3">
-                    <span className="text-base font-semibold text-[#1E1B18] tabular-nums">
+                  <div className="pt-2 sm:pt-2.5 border-t border-[#1E1B18]/10 flex items-center justify-between gap-1.5 sm:gap-2">
+                    <span className="text-xs sm:text-sm lg:text-base font-semibold text-[#1E1B18] tabular-nums">
                       {formatInr(dish.price)}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleAdd(dish)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                         isAdded
                           ? 'bg-[#C85A32] text-[#FAF7F2]'
                           : 'bg-[#1E1B18] text-[#FAF7F2] hover:bg-[#C85A32]'
@@ -109,13 +106,14 @@ export function SignatureDishes({ onAddItem }: SignatureDishesProps) {
                     >
                       {isAdded ? (
                         <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
                           <span>Added</span>
                         </>
                       ) : (
                         <>
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Add to Order</span>
+                          <Plus className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
+                          <span className="sm:hidden">Add</span>
+                          <span className="hidden sm:inline">Add to Order</span>
                         </>
                       )}
                     </button>

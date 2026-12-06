@@ -1,14 +1,15 @@
-export type MenuCategory =
-  | 'Coffee & Brews'
-  | 'Artisan Mains'
-  | 'Desserts';
+export const MENU_CATEGORIES = [
+  'Coffee & Hot Chocolate',
+  'Tea & Fresh Drinks',
+  'Shakes',
+  'Pizza & Pasta',
+  'Sandwiches & Mains',
+  'Desserts',
+] as const;
 
-export type FilterTab =
-  | 'All'
-  | 'Coffee & Brews'
-  | 'Artisan Mains'
-  | 'Desserts'
-  | 'Jain Friendly';
+export type MenuCategory = (typeof MENU_CATEGORIES)[number];
+
+export type FilterTab = 'All' | MenuCategory | 'Jain Friendly';
 
 export interface MenuItem {
   id: string;
@@ -93,106 +94,399 @@ export const CAFE_INFO = {
 };
 
 export const MENU_ITEMS: MenuItem[] = [
+  // ========================
+  // COFFEE & HOT CHOCOLATE
+  // ========================
   {
-    id: 'truffle-mushroom-brioche',
-    name: 'Truffle Mushroom Toast',
-    category: 'Artisan Mains',
-    price: 485,
+    id: 'classic-cappuccino',
+    name: 'Classic Cappuccino',
+    category: 'Coffee & Hot Chocolate',
+    price: 240,
     description:
-      'Thick toasted butter bread topped with pan-roasted mushrooms, soft fresh cheese, and mild truffle oil.',
-    tastingNotes: 'Savory · Soft toast · Creamy cheese',
-    isMostOrdered: true,
-    isJainFriendly: false,
-    isSignature: true,
-    prepTimeMins: 16,
-    image: '/src/assets/images/dish_truffle_mushroom_brioche_1796456417406.jpg',
-  },
-  {
-    id: 'smoked-saffron-espresso-tonic',
-    name: 'Iced Orange Espresso Tonic',
-    category: 'Coffee & Brews',
-    price: 310,
-    description:
-      'Chilled double espresso poured over fizzy citrus tonic water with fresh orange peel, saffron, and ice.',
-    tastingNotes: 'Refreshing · Citrusy · Bold coffee',
+      'Freshly brewed hot espresso mixed with creamy steamed milk and soft foam on top.',
+    tastingNotes: 'Warm · Milky · Balanced coffee',
     isMostOrdered: true,
     isJainFriendly: true,
     isSignature: true,
-    prepTimeMins: 6,
-    image: '/src/assets/images/dish_smoked_espresso_tonic_1796456417810.jpg',
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_cappuccino_coffee_1796559958631.jpg',
   },
   {
-    id: 'burrata-harissa-flatbread',
-    name: 'Burrata & Roasted Tomato Flatbread',
-    category: 'Artisan Mains',
-    price: 560,
+    id: 'classic-espresso',
+    name: 'Classic Double Espresso',
+    category: 'Coffee & Hot Chocolate',
+    price: 190,
     description:
-      'Crispy oven-baked flatbread topped with creamy fresh burrata cheese, sweet cherry tomatoes, mild chili sauce, and basil.',
-    tastingNotes: 'Crispy crust · Creamy cheese · Mild spice',
-    isMostOrdered: true,
-    isJainFriendly: false,
-    isSignature: true,
-    prepTimeMins: 18,
-    image: '/src/assets/images/dish_burrata_harissa_flatbread_1796456418960.jpg',
-  },
-  {
-    id: 'pistachio-kunafa-tiramisu',
-    name: 'Pistachio Kunafa Tiramisu',
-    category: 'Desserts',
-    price: 440,
-    description:
-      'Classic coffee-soaked cake layered with sweet whipped cream, crunchy golden pastry strands, and crushed pistachios.',
-    tastingNotes: 'Crunchy top · Creamy · Rich coffee',
-    isMostOrdered: true,
+      'Strong double shot of freshly ground black coffee. Quick, bold, and energizing.',
+    tastingNotes: 'Strong · Pure coffee · Rich crema',
     isJainFriendly: true,
-    isSignature: true,
-    prepTimeMins: 8,
-    image: '/src/assets/images/dish_pistachio_kunafa_tiramisu_1796456419045.jpg',
+    prepTimeMins: 4,
+    image: '/src/assets/images/real_black_coffee_1796560023532.jpg',
+  },
+  {
+    id: 'classic-americano',
+    name: 'Hot Americano (Black Coffee)',
+    category: 'Coffee & Hot Chocolate',
+    price: 210,
+    description:
+      'Smooth double espresso poured into hot water for a light, easy-to-drink black coffee.',
+    tastingNotes: 'Light body · Smooth · Zero sugar',
+    isJainFriendly: true,
+    prepTimeMins: 4,
+    image: '/src/assets/images/real_black_coffee_1796560023532.jpg',
+  },
+  {
+    id: 'classic-cafe-latte',
+    name: 'Classic Cafe Latte',
+    category: 'Coffee & Hot Chocolate',
+    price: 250,
+    description:
+      'Mild espresso with plenty of warm steamed milk and a thin layer of soft milk foam.',
+    tastingNotes: 'Mild · Extra creamy · Comforting',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_cappuccino_coffee_1796559958631.jpg',
+  },
+  {
+    id: 'roasted-hazelnut-cortado',
+    name: 'Roasted Hazelnut Latte',
+    category: 'Coffee & Hot Chocolate',
+    price: 275,
+    description:
+      'Hot espresso mixed with creamy steamed milk and sweet roasted hazelnut flavor.',
+    tastingNotes: 'Nutty · Lightly sweet · Creamy',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/dish_hazelnut_latte_1796460605984.jpg',
   },
   {
     id: 'chikmagalur-pour-over',
-    name: 'Hand-Brewed Pour-Over Black Coffee',
-    category: 'Coffee & Brews',
+    name: 'Hand-Brewed Pour-Over Coffee',
+    category: 'Coffee & Hot Chocolate',
     price: 260,
     description:
-      'Smooth, freshly brewed black coffee made slowly by hand using light-roasted South Indian beans. Clean taste with zero bitterness.',
+      'Fresh black coffee brewed slowly by hand with South Indian beans. Clean taste with zero bitterness.',
     tastingNotes: 'Smooth · Light roast · Clean finish',
     isJainFriendly: true,
     prepTimeMins: 7,
     image: '/src/assets/images/cafe_roastery_pour_over_1796456417414.jpg',
   },
   {
-    id: 'roasted-hazelnut-cortado',
-    name: 'Roasted Hazelnut Latte',
-    category: 'Coffee & Brews',
-    price: 275,
+    id: 'classic-cold-coffee',
+    name: 'Classic Cafe Cold Coffee',
+    category: 'Coffee & Hot Chocolate',
+    price: 260,
     description:
-      'Warm espresso mixed with creamy steamed milk and sweet roasted hazelnut flavor.',
-    tastingNotes: 'Nutty · Creamy · Comforting',
+      'Chilled coffee shaken with cold milk, ice cubes, and light sugar. Smooth and refreshing.',
+    tastingNotes: 'Chilled · Frothy · Everyday favorite',
     isJainFriendly: true,
     prepTimeMins: 5,
-    image: '/src/assets/images/dish_hazelnut_latte_1796460605984.jpg',
+    image: '/src/assets/images/real_cold_coffee_1796560006916.jpg',
+  },
+  {
+    id: 'vietnamese-iced-coffee',
+    name: 'Vietnamese Iced Coffee',
+    category: 'Coffee & Hot Chocolate',
+    price: 285,
+    description:
+      'Strong chilled coffee stirred with sweet condensed milk over lots of ice.',
+    tastingNotes: 'Strong · Rich & sweet · Extra chilled',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_cold_coffee_1796560006916.jpg',
+  },
+  {
+    id: 'smoked-saffron-espresso-tonic',
+    name: 'Iced Orange Espresso Tonic',
+    category: 'Coffee & Hot Chocolate',
+    price: 310,
+    description:
+      'Chilled double espresso poured over fizzy tonic water with fresh orange slice and ice.',
+    tastingNotes: 'Fizzy · Citrusy · Refreshing',
+    isJainFriendly: true,
+    prepTimeMins: 6,
+    image: '/src/assets/images/dish_smoked_espresso_tonic_1796456417810.jpg',
+  },
+  {
+    id: 'belgian-hot-chocolate',
+    name: 'Classic Belgian Hot Chocolate',
+    category: 'Coffee & Hot Chocolate',
+    price: 295,
+    description:
+      'Thick, warm milk melted with real dark chocolate. Smooth, cozy, and not overly sweet.',
+    tastingNotes: 'Rich cocoa · Velvety · Cozy',
+    isJainFriendly: true,
+    prepTimeMins: 6,
+    image: '/src/assets/images/real_hot_chocolate_1796559958854.jpg',
+  },
+  {
+    id: 'hazelnut-hot-chocolate',
+    name: 'Hazelnut Hot Chocolate',
+    category: 'Coffee & Hot Chocolate',
+    price: 320,
+    description:
+      'Warm melted dark chocolate milk blended with roasted hazelnut syrup and cocoa dust.',
+    tastingNotes: 'Nutty chocolate · Thick · Warm',
+    isJainFriendly: true,
+    prepTimeMins: 6,
+    image: '/src/assets/images/real_hot_chocolate_1796559958854.jpg',
+  },
+
+  // ========================
+  // TEA & FRESH DRINKS
+  // ========================
+  {
+    id: 'kadak-masala-chai',
+    name: 'Kadak Masala Chai',
+    category: 'Tea & Fresh Drinks',
+    price: 150,
+    description:
+      'Freshly boiled Indian milk tea made with crushed ginger, cardamom, cloves, and strong Assam tea.',
+    tastingNotes: 'Spiced · Strong · Homestyle',
+    isJainFriendly: false,
+    prepTimeMins: 6,
+    image: '/src/assets/images/real_masala_chai_1796559960255.jpg',
+  },
+  {
+    id: 'cardamom-chai',
+    name: 'Cardamom Milk Tea (Jain)',
+    category: 'Tea & Fresh Drinks',
+    price: 150,
+    description:
+      'Hot, comforting milk tea brewed with green cardamom pods and no ginger. Strictly Jain friendly.',
+    tastingNotes: 'Fragrant · Creamy · Classic',
+    isJainFriendly: true,
+    prepTimeMins: 6,
+    image: '/src/assets/images/real_masala_chai_1796559960255.jpg',
   },
   {
     id: 'kashmiri-kahwa-matcha',
     name: 'Iced Matcha Green Tea Latte',
-    category: 'Coffee & Brews',
+    category: 'Tea & Fresh Drinks',
     price: 340,
     description:
-      'Cold Japanese green tea whisked smooth and poured over chilled oat milk and ice cubes.',
-    tastingNotes: 'Earthy green tea · Creamy · Lightly sweet',
+      'Japanese green tea whisked smooth and served cold over chilled milk and ice cubes.',
+    tastingNotes: 'Green tea · Smooth · Lightly sweet',
     isJainFriendly: true,
     prepTimeMins: 6,
     image: '/src/assets/images/dish_iced_matcha_latte_1796460607183.jpg',
   },
   {
+    id: 'fresh-lemon-mint-cooler',
+    name: 'Fresh Lemon Mint Cooler',
+    category: 'Tea & Fresh Drinks',
+    price: 190,
+    description:
+      'Chilled sparkling drink made with fresh lime juice, crushed mint leaves, and ice.',
+    tastingNotes: 'Tangy · Minty · Very refreshing',
+    isJainFriendly: true,
+    prepTimeMins: 4,
+    image: '/src/assets/images/real_fresh_cooler_1796559960036.jpg',
+  },
+  {
+    id: 'peach-iced-tea',
+    name: 'Fresh Peach Iced Tea',
+    category: 'Tea & Fresh Drinks',
+    price: 210,
+    description:
+      'Cold brewed black tea lightly sweetened with juicy peach flavor and fresh lemon slices.',
+    tastingNotes: 'Fruity · Crisp · Chilled',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_fresh_cooler_1796559960036.jpg',
+  },
+  {
+    id: 'watermelon-mint-cooler',
+    name: 'Fresh Watermelon Mint Cooler',
+    category: 'Tea & Fresh Drinks',
+    price: 220,
+    description:
+      'Cold pressed fresh watermelon juice topped with mint leaves and a squeeze of lime.',
+    tastingNotes: 'Natural fruit · Cool · Hydrating',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_fresh_cooler_1796559960036.jpg',
+  },
+
+  // ========================
+  // SHAKES
+  // ========================
+  {
+    id: 'belgian-chocolate-shake',
+    name: 'Classic Chocolate Milkshake',
+    category: 'Shakes',
+    price: 290,
+    description:
+      'Thick cold shake blended with rich chocolate ice cream, cold milk, and cocoa drizzle.',
+    tastingNotes: 'Thick · Chocolaty · Chilled',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_chocolate_shake_1796559960386.jpg',
+  },
+  {
+    id: 'oreo-crumble-shake',
+    name: 'Oreo Cookie Shake',
+    category: 'Shakes',
+    price: 310,
+    description:
+      'Creamy vanilla and chocolate milkshake blended with crunchy crushed Oreo cookies.',
+    tastingNotes: 'Crunchy bits · Creamy · Sweet',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_chocolate_shake_1796559960386.jpg',
+  },
+  {
+    id: 'strawberry-cream-shake',
+    name: 'Fresh Strawberry Milkshake',
+    category: 'Shakes',
+    price: 295,
+    description:
+      'Smooth cold milkshake made with real strawberries, vanilla ice cream, and fresh cream.',
+    tastingNotes: 'Fruity · Smooth · Fresh berry',
+    isJainFriendly: true,
+    prepTimeMins: 5,
+    image: '/src/assets/images/real_strawberry_shake_1796560024235.jpg',
+  },
+
+  // ========================
+  // PIZZA & PASTA
+  // ========================
+  {
+    id: 'classic-margherita-pizza',
+    name: 'Classic Cheese Margherita Pizza',
+    category: 'Pizza & Pasta',
+    price: 440,
+    description:
+      'Freshly baked thin crust pizza topped with tangy tomato sauce, melted mozzarella cheese, and basil.',
+    tastingNotes: 'Cheesy · Crispy crust · Classic',
+    isMostOrdered: true,
+    isJainFriendly: false,
+    isSignature: true,
+    prepTimeMins: 16,
+    image: '/src/assets/images/real_margherita_pizza_1796560008013.jpg',
+  },
+  {
+    id: 'farm-fresh-veggie-pizza',
+    name: 'Farm Fresh Veggie Pizza',
+    category: 'Pizza & Pasta',
+    price: 495,
+    description:
+      'Oven-baked pizza loaded with bell peppers, sweet corn, black olives, onions, and mozzarella.',
+    tastingNotes: 'Loaded veggies · Melted cheese · Crisp',
+    isJainFriendly: false,
+    prepTimeMins: 18,
+    image: '/src/assets/images/real_margherita_pizza_1796560008013.jpg',
+  },
+  {
+    id: 'jain-paneer-cheese-pizza',
+    name: 'Jain Paneer & Corn Cheese Pizza',
+    category: 'Pizza & Pasta',
+    price: 485,
+    description:
+      'Prepared strictly Jain (no onion, no garlic). Soft paneer cubes, sweet corn, capsicum, and melted cheese.',
+    tastingNotes: '100% Jain · Cheesy · Crisp base',
+    isJainFriendly: true,
+    prepTimeMins: 17,
+    image: '/src/assets/images/real_margherita_pizza_1796560008013.jpg',
+  },
+  {
+    id: 'burrata-harissa-flatbread',
+    name: 'Burrata & Roasted Tomato Flatbread',
+    category: 'Pizza & Pasta',
+    price: 560,
+    description:
+      'Crispy oven-baked flatbread topped with creamy burrata cheese, sweet cherry tomatoes, and basil.',
+    tastingNotes: 'Crispy crust · Creamy cheese · Mild spice',
+    isJainFriendly: false,
+    prepTimeMins: 18,
+    image: '/src/assets/images/dish_burrata_harissa_flatbread_1796456418960.jpg',
+  },
+  {
+    id: 'creamy-alfredo-pasta',
+    name: 'Creamy White Sauce Alfredo Pasta',
+    category: 'Pizza & Pasta',
+    price: 420,
+    description:
+      'Penne pasta cooked in rich creamy cheese sauce with bell peppers, sweet corn, and herbs. Jain option ready.',
+    tastingNotes: 'Rich white sauce · Cheesy · Mild',
+    isMostOrdered: true,
+    isJainFriendly: true,
+    isSignature: true,
+    prepTimeMins: 15,
+    image: '/src/assets/images/real_alfredo_pasta_1796560007589.jpg',
+  },
+  {
+    id: 'spicy-arrabbiata-pasta',
+    name: 'Spicy Red Sauce Arrabbiata Pasta',
+    category: 'Pizza & Pasta',
+    price: 410,
+    description:
+      'Penne pasta tossed in spicy tomato chili sauce with herbs, olives, and melted cheese on top.',
+    tastingNotes: 'Tangy tomato · Spicy · Cheesy',
+    isJainFriendly: false,
+    prepTimeMins: 15,
+    image: '/src/assets/images/real_arrabbiata_pasta_1796560023921.jpg',
+  },
+  {
+    id: 'pink-sauce-pasta',
+    name: 'Creamy Pink Sauce Penne Pasta',
+    category: 'Pizza & Pasta',
+    price: 435,
+    description:
+      'Penne pasta tossed in a smooth mix of tangy red tomato sauce and creamy white cheese sauce.',
+    tastingNotes: 'Creamy & tangy · Balanced · Filling',
+    isJainFriendly: false,
+    prepTimeMins: 15,
+    image: '/src/assets/images/real_arrabbiata_pasta_1796560023921.jpg',
+  },
+
+  // ========================
+  // SANDWICHES & MAINS
+  // ========================
+  {
+    id: 'classic-cheese-veg-sandwich',
+    name: 'Classic Cheese & Veggie Grilled Sandwich',
+    category: 'Sandwiches & Mains',
+    price: 280,
+    description:
+      'Butter-toasted bread filled with melted cheddar cheese, bell peppers, and mint chutney. Served with chips.',
+    tastingNotes: 'Crispy toast · Melted cheese · With chips',
+    isJainFriendly: true,
+    prepTimeMins: 10,
+    image: '/src/assets/images/real_grilled_sandwich_1796560008436.jpg',
+  },
+  {
+    id: 'paneer-tikka-club-sandwich',
+    name: 'Paneer Tikka Club Sandwich',
+    category: 'Sandwiches & Mains',
+    price: 340,
+    description:
+      'Triple-layer grilled sandwich packed with spiced paneer cubes, crunchy veggies, and cheese. Served with chips.',
+    tastingNotes: 'Hearty · Spiced paneer · Filling',
+    isJainFriendly: false,
+    prepTimeMins: 12,
+    image: '/src/assets/images/real_grilled_sandwich_1796560008436.jpg',
+  },
+  {
+    id: 'truffle-mushroom-brioche',
+    name: 'Mushroom & Cheese Toast',
+    category: 'Sandwiches & Mains',
+    price: 485,
+    description:
+      'Thick toasted butter bread topped with pan-cooked mushrooms, soft fresh cheese, and mild herbs.',
+    tastingNotes: 'Savory · Soft toast · Creamy cheese',
+    isJainFriendly: false,
+    prepTimeMins: 14,
+    image: '/src/assets/images/dish_truffle_mushroom_brioche_1796456417406.jpg',
+  },
+  {
     id: 'jain-paneer-quinoa-bowl',
     name: 'Grilled Paneer & Quinoa Bowl',
-    category: 'Artisan Mains',
+    category: 'Sandwiches & Mains',
     price: 465,
     description:
-      'Prepared strictly Jain (no onion, no garlic). Soft grilled paneer cubes over warm quinoa, bell peppers, and fresh basil dressing.',
-    tastingNotes: 'High protein · Fresh herbs · Filling',
+      'Prepared strictly Jain (no onion, no garlic). Soft grilled paneer cubes over warm quinoa, peppers, and basil.',
+    tastingNotes: 'High protein · Fresh herbs · Light meal',
     isJainFriendly: true,
     prepTimeMins: 15,
     image: '/src/assets/images/dish_paneer_quinoa_bowl_1796460607610.jpg',
@@ -200,10 +494,10 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'avocado-pomegranate-tartine',
     name: 'Avocado & Pomegranate Toast',
-    category: 'Artisan Mains',
+    category: 'Sandwiches & Mains',
     price: 445,
     description:
-      'Prepared strictly Jain (no onion, no garlic). Crispy toasted bread topped with creamy mashed avocado, soft feta cheese, and sweet pomegranate seeds.',
+      'Prepared strictly Jain (no onion, no garlic). Crispy toasted bread with mashed avocado, feta cheese, and pomegranate.',
     tastingNotes: 'Fresh · Creamy · Light crunch',
     isJainFriendly: true,
     prepTimeMins: 11,
@@ -212,14 +506,44 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'jain-tomato-basil-veloute',
     name: 'Roasted Tomato & Basil Soup',
-    category: 'Artisan Mains',
+    category: 'Sandwiches & Mains',
     price: 360,
     description:
-      'Prepared strictly Jain (no onion, no garlic). Warm creamy soup made from roasted tomatoes and fresh basil, served with two crispy toasted bread slices.',
+      'Prepared strictly Jain (no onion, no garlic). Warm creamy tomato basil soup served with crispy toasted bread.',
     tastingNotes: 'Warm · Smooth tomato · Crispy bread',
     isJainFriendly: true,
     prepTimeMins: 12,
     image: '/src/assets/images/dish_tomato_basil_soup_1796460607121.jpg',
+  },
+
+  // ========================
+  // DESSERTS
+  // ========================
+  {
+    id: 'warm-fudge-brownie',
+    name: 'Warm Brownie with Ice Cream',
+    category: 'Desserts',
+    price: 310,
+    description:
+      'Soft chocolate walnut brownie served warm with a scoop of vanilla ice cream and melted chocolate drizzle.',
+    tastingNotes: 'Warm & cold · Fudgy · Crowd favorite',
+    isMostOrdered: true,
+    isJainFriendly: true,
+    isSignature: true,
+    prepTimeMins: 7,
+    image: '/src/assets/images/real_fudge_brownie_1796560007097.jpg',
+  },
+  {
+    id: 'pistachio-kunafa-tiramisu',
+    name: 'Pistachio Kunafa Tiramisu',
+    category: 'Desserts',
+    price: 440,
+    description:
+      'Coffee-soaked cake layered with sweet whipped cream, crispy pastry strands, and crushed pistachios.',
+    tastingNotes: 'Crunchy top · Creamy · Rich coffee',
+    isJainFriendly: true,
+    prepTimeMins: 8,
+    image: '/src/assets/images/dish_pistachio_kunafa_tiramisu_1796456419045.jpg',
   },
   {
     id: 'burnt-basque-saffron-cheesecake',
@@ -227,8 +551,8 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Desserts',
     price: 410,
     description:
-      'Soft, creamy baked cheesecake with a lightly caramelized top and rich dark chocolate sauce on the side.',
-    tastingNotes: 'Creamy center · Rich chocolate · Not too sweet',
+      'Soft, creamy baked cheesecake with a lightly caramelized top and dark chocolate sauce on the side.',
+    tastingNotes: 'Creamy center · Rich chocolate · Mild sweet',
     isJainFriendly: true,
     prepTimeMins: 7,
     image: '/src/assets/images/dish_basque_cheesecake_1796460608951.jpg',
@@ -238,28 +562,28 @@ export const MENU_ITEMS: MenuItem[] = [
 export const COMBO_DEALS: ComboDeal[] = [
   {
     id: 'combo-morning-roastery',
-    name: 'Morning Work & Coffee Combo',
-    subtitle: 'Freshly brewed black coffee paired with healthy avocado toast',
+    name: 'Work & Coffee Combo',
+    subtitle: 'Grilled cheese veggie sandwich paired with a classic cold coffee or cappuccino',
     itemsIncluded: [
-      'Hand-Brewed Pour-Over Black Coffee',
-      'Avocado & Pomegranate Toast',
+      'Classic Cheese & Veggie Grilled Sandwich',
+      'Classic Cafe Cold Coffee',
     ],
-    regularPrice: 705,
-    comboPrice: 590,
+    regularPrice: 540,
+    comboPrice: 455,
     isJainFriendly: true,
     serves: 'Serves 1',
-    tag: 'Morning Favorite',
+    tag: 'Workday Favorite',
   },
   {
     id: 'combo-ember-lunch-duo',
-    name: 'Flatbread & Iced Coffee Combo',
-    subtitle: 'Our bestselling cheese flatbread with a refreshing iced espresso tonic',
+    name: 'Pizza & Cooler Combo',
+    subtitle: 'Fresh margherita pizza paired with a chilled lemon mint cooler',
     itemsIncluded: [
-      'Burrata & Roasted Tomato Flatbread',
-      'Iced Orange Espresso Tonic',
+      'Classic Cheese Margherita Pizza',
+      'Fresh Lemon Mint Cooler',
     ],
-    regularPrice: 870,
-    comboPrice: 740,
+    regularPrice: 630,
+    comboPrice: 535,
     isJainFriendly: false,
     serves: 'Serves 1–2',
     tag: 'Bestseller Combo',
@@ -267,28 +591,28 @@ export const COMBO_DEALS: ComboDeal[] = [
   {
     id: 'combo-jain-comfort-trio',
     name: 'Complete Jain Meal Combo',
-    subtitle: 'Full no-onion, no-garlic meal from warm main to coffee and dessert',
+    subtitle: 'Full no-onion, no-garlic meal from white sauce pasta to hazelnut latte and brownie',
     itemsIncluded: [
-      'Grilled Paneer & Quinoa Bowl',
+      'Creamy White Sauce Alfredo Pasta',
       'Roasted Hazelnut Latte',
-      'Burnt Basque Cheesecake',
+      'Warm Brownie with Ice Cream',
     ],
-    regularPrice: 1150,
-    comboPrice: 945,
+    regularPrice: 1005,
+    comboPrice: 845,
     isJainFriendly: true,
     serves: 'Serves 1–2',
     tag: '100% Jain Friendly',
   },
   {
     id: 'combo-twilight-dessert-for-two',
-    name: 'Evening Coffee & Dessert for Two',
-    subtitle: 'Share our famous pistachio tiramisu with two warm hazelnut lattes',
+    name: 'Evening Hot Chocolate & Brownie Duo',
+    subtitle: 'Share a warm brownie with ice cream and two Belgian hot chocolates',
     itemsIncluded: [
-      'Pistachio Kunafa Tiramisu',
-      '2x Roasted Hazelnut Latte',
+      'Warm Brownie with Ice Cream',
+      '2x Classic Belgian Hot Chocolate',
     ],
-    regularPrice: 990,
-    comboPrice: 830,
+    regularPrice: 900,
+    comboPrice: 760,
     isJainFriendly: true,
     serves: 'Serves 2',
     tag: 'Evening Table',
